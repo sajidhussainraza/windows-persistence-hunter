@@ -1,0 +1,49 @@
+{
+  "tool": "windows-persistence-hunter",
+  "version": "1.0.0",
+  "entries_total": 15,
+  "entries_enabled": 13,
+  "entries_disabled": 2,
+  "disabled_entries": [
+    {
+      "location": "Run",
+      "name": "OldUpdater",
+      "image_path": "C:\\Program Files\\OldApp\\updater.exe",
+      "command": "C:\\Program Files\\OldApp\\updater.exe",
+      "publisher": "OldApp Ltd",
+      "signed": false,
+      "enabled": false
+    },
+    {
+      "location": "AppInit_DLLs",
+      "name": "AppInit_DLLs",
+      "image_path": "",
+      "command": "",
+      "publisher": "",
+      "signed": null,
+      "enabled": false
+    }
+  ],
+  "locations_covered": [
+    "AppInit_DLLs",
+    "BootExecute",
+    "IFEO",
+    "LSA",
+    "Run",
+    "RunOnce",
+    "Services",
+    "Startup",
+    "WMI",
+    "Winlogon"
+  ],
+  "locations_total": 10,
+  "locations_assessable": 10,
+  "locations_not_assessable": [],
+  "score": 100,
+  "grade": "A",
+  "findings": [],
+  "summary": {
+    "by_severity": {},
+    "by_category": {}
+  }
+}

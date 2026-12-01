@@ -1,0 +1,216 @@
+{
+  "tool": "windows-persistence-hunter",
+  "version": "1.0.0",
+  "entries_total": 14,
+  "entries_enabled": 14,
+  "entries_disabled": 0,
+  "disabled_entries": [],
+  "locations_covered": [
+    "AppInit_DLLs",
+    "IFEO",
+    "LSA",
+    "Run",
+    "RunOnce",
+    "Services",
+    "Winlogon"
+  ],
+  "locations_total": 10,
+  "locations_assessable": 8,
+  "locations_not_assessable": [
+    "Startup",
+    "WMI"
+  ],
+  "score": 0,
+  "grade": "F",
+  "findings": [
+    {
+      "rule_id": "P-12",
+      "title": "Binary in a user-writable path",
+      "severity": "high",
+      "category": "persistence",
+      "mitre_attck": "T1547.001",
+      "locations": [
+        "AppInit_DLLs",
+        "IFEO",
+        "LSA",
+        "Run",
+        "Winlogon"
+      ],
+      "explanation": "An enabled persistence entry launches a binary from a folder a normal user can write to: a user profile, AppData, Temp, Downloads, Desktop, ProgramData, or the Public folder. Anything in such a folder can be replaced by malware running as that user, so the entry is one file swap away from running attacker code at sign-in.",
+      "fix": "Move the binary to Program Files or System32, or remove the entry if the program does not need to auto-start.",
+      "evidence": [
+        "Run \"Updater\": C:\\Users\\Victim\\AppData\\Roaming\\update.exe",
+        "Run \"Windows Host\": C:\\Users\\Victim\\AppData\\Local\\svchost.exe",
+        "Run \"Invoice\": C:\\Users\\Victim\\AppData\\Roaming\\invoice.vbs",
+        "Winlogon \"Shell\": C:\\Users\\Victim\\AppData\\Roaming\\shell.exe",
+        "IFEO \"notepad.exe\": C:\\Users\\Victim\\AppData\\Local\\evil.exe",
+        "AppInit_DLLs \"AppInit_DLLs\": C:\\Users\\Victim\\AppData\\Local\\evil.dll",
+        "LSA \"C:\\Users\\Victim\\AppData\\Local\\evilssp.dll\": C:\\Users\\Victim\\AppData\\Local\\evilssp.dll"
+      ]
+    },
+    {
+      "rule_id": "P-13",
+      "title": "Living-off-the-land binary with suspicious arguments",
+      "severity": "high",
+      "category": "execution",
+      "mitre_attck": "T1218",
+      "locations": [
+        "Run"
+      ],
+      "explanation": "An enabled persistence entry launches a signed Windows tool (rundll32, mshta, regsvr32, wscript, powershell, cmd, and friends) with arguments that fetch, decode, or execute code. Attackers use these tools precisely because they are signed and trusted, so the signature proves nothing here: the arguments are the payload.",
+      "fix": "Read the full command line. If the arguments download, decode, or run code from outside the machine, treat the entry as hostile, remove it, and investigate the host.",
+      "evidence": [
+        "Run \"SysCheck\": powershell.exe -WindowStyle Hidden -EncodedCommand V3JpdGUtSG9zdCAnaGVsbG8gd29ybGQn"
+      ]
+    },
+    {
+      "rule_id": "P-14",
+      "title": "Encoded or obfuscated command line",
+      "severity": "high",
+      "category": "defense-evasion",
+      "mitre_attck": "T1140",
+      "locations": [
+        "Run"
+      ],
+      "explanation": "An enabled persistence entry runs an encoded PowerShell command, a base64 payload, a hidden window, or a command line full of caret obfuscation. Encoding hides what the code actually does from anyone reading the entry, which is why legitimate software almost never auto-starts this way.",
+      "fix": "Decode the command (base64-decode the payload in a lab, never on the suspect host) and read what it does. If it is not plainly legitimate, remove the entry and investigate the host.",
+      "evidence": [
+        "Run \"SysCheck\": powershell.exe -WindowStyle Hidden -EncodedCommand V3JpdGUtSG9zdCAnaGVsbG8gd29ybGQn"
+      ]
+    },
+    {
+      "rule_id": "P-17",
+      "title": "System binary name in the wrong directory",
+      "severity": "high",
+      "category": "defense-evasion",
+      "mitre_attck": "T1036.005",
+      "locations": [
+        "Run"
+      ],
+      "explanation": "An enabled persistence entry runs a file named like a Windows system binary (svchost.exe, lsass.exe, csrss.exe, explorer.exe, and friends) from somewhere other than the directory that binary legitimately lives in. Real svchost.exe lives in System32; a svchost.exe in AppData is masquerading, and masquerading is what malware does.",
+      "fix": "Treat the entry as hostile until proven otherwise: remove it, quarantine the file, and investigate the host. Do not trust the file name.",
+      "evidence": [
+        "Run \"Windows Host\": C:\\Users\\Victim\\AppData\\Local\\svchost.exe"
+      ]
+    },
+    {
+      "rule_id": "P-18",
+      "title": "Image File Execution Options debugger hijack",
+      "severity": "high",
+      "category": "persistence",
+      "mitre_attck": "T1546.012",
+      "locations": [
+        "IFEO"
+      ],
+      "explanation": "An Image File Execution Options Debugger value redirects a legitimate program to a suspicious binary: a debugger in a user-writable folder, a script, a LOLBin with suspicious arguments, an unsigned binary, or a binary outside the system and Program Files directories. Every launch of the target program runs the debugger instead.",
+      "fix": "Remove the Debugger value from the IFEO key for the affected program, unless it is a debugging tool you installed yourself and can name. Then investigate the host.",
+      "evidence": [
+        "IFEO \"notepad.exe\": C:\\Users\\Victim\\AppData\\Local\\evil.exe"
+      ]
+    },
+    {
+      "rule_id": "P-19",
+      "title": "AppInit_DLLs enabled with a DLL listed",
+      "severity": "high",
+      "category": "persistence",
+      "mitre_attck": "T1546.010",
+      "locations": [
+        "AppInit_DLLs"
+      ],
+      "explanation": "AppInit_DLLs is enabled and names at least one DLL, which means that DLL is loaded into every process that loads User32. That is system-wide code injection by design, and it is a persistence mechanism that survives reinstalling the affected application.",
+      "fix": "Clear the AppInit_DLLs value and set LoadAppInit_DLLs to 0 unless the DLL belongs to software you installed and can name. Then investigate why it was registered.",
+      "evidence": [
+        "AppInit_DLLs \"AppInit_DLLs\": C:\\Users\\Victim\\AppData\\Local\\evil.dll"
+      ]
+    },
+    {
+      "rule_id": "P-20",
+      "title": "Winlogon Shell or Userinit is not the Windows default",
+      "severity": "high",
+      "category": "persistence",
+      "mitre_attck": "T1547.004",
+      "locations": [
+        "Winlogon"
+      ],
+      "explanation": "The Winlogon Shell or Userinit value is not the Windows default (explorer.exe for Shell, System32\\userinit.exe for Userinit). Whatever is named here runs at every sign-in, before the desktop loads, so a changed value is a foothold, not a setting.",
+      "fix": "Restore Shell to explorer.exe and Userinit to C:\\Windows\\system32\\userinit.exe, then investigate the host: find out what the replaced value was running.",
+      "evidence": [
+        "Winlogon \"Shell\": C:\\Users\\Victim\\AppData\\Roaming\\shell.exe"
+      ]
+    },
+    {
+      "rule_id": "P-23",
+      "title": "Non-default LSA authentication package",
+      "severity": "high",
+      "category": "credential-access",
+      "mitre_attck": "T1547.008",
+      "locations": [
+        "LSA"
+      ],
+      "explanation": "An LSA package is registered that Windows does not ship with, or a shipped package is unsigned or loads from a user-writable folder. LSA packages load inside LSASS, the process that holds credentials, so a rogue package can read passwords as users sign in.",
+      "fix": "Remove the package from the LSA key and restart the host, unless it belongs to software you installed and can name. Then investigate: check whether credentials were harvested.",
+      "evidence": [
+        "LSA \"C:\\Users\\Victim\\AppData\\Local\\evilssp.dll\": C:\\Users\\Victim\\AppData\\Local\\evilssp.dll"
+      ]
+    },
+    {
+      "rule_id": "P-15",
+      "title": "Unquoted service path with spaces",
+      "severity": "medium",
+      "category": "persistence",
+      "mitre_attck": "T1574.009",
+      "locations": [
+        "Services"
+      ],
+      "explanation": "A service ImagePath contains spaces but is not wrapped in quotes, so Windows resolves it by trying each space-split prefix in turn. An attacker who can write to an earlier prefix (for example C:\\Program.exe) gets their binary run as SYSTEM at boot instead of the real service.",
+      "fix": "Wrap the ImagePath in double quotes in the service definition, for example \"C:\\Program Files\\Vendor\\service.exe\", then restart the service.",
+      "evidence": [
+        "Services \"WinUpdaterSvc\": C:\\Program Files\\Fake Updater\\updater.exe"
+      ]
+    },
+    {
+      "rule_id": "P-22",
+      "title": "Script file in a Run key or Startup folder",
+      "severity": "medium",
+      "category": "execution",
+      "mitre_attck": "T1059.001",
+      "locations": [
+        "Run"
+      ],
+      "explanation": "A Run key or Startup folder entry launches a script file (.vbs, .js, .ps1, .bat, and friends) instead of a compiled program. Scripts are trivial to edit in place, so an attacker who can write to the script owns the persistence without touching the registry again.",
+      "fix": "Replace the script with a signed executable if the task is legitimate, or remove the entry. Read the script first: it is plain text, and it will tell you what it does.",
+      "evidence": [
+        "Run \"Invoice\": C:\\Users\\Victim\\AppData\\Roaming\\invoice.vbs"
+      ]
+    },
+    {
+      "rule_id": "P-10",
+      "title": "BootExecute is not covered",
+      "severity": "low",
+      "category": "coverage",
+      "mitre_attck": "T1547.001",
+      "locations": [
+        "BootExecute"
+      ],
+      "explanation": "No BootExecute entry appears in the inventory, so the programs Windows runs at boot time, before sign-in, are unexamined. The default value runs autocheck only; anything else here deserves a question.",
+      "fix": "Inventory the BootExecute value (HKLM\\System\\CurrentControlSet\\Control\\Session Manager) with Autoruns or a registry export, then re-run the audit.",
+      "evidence": [
+        "BootExecute does not appear in the inventory: no entry was found for this persistence location"
+      ]
+    }
+  ],
+  "summary": {
+    "by_severity": {
+      "high": 8,
+      "medium": 2,
+      "low": 1
+    },
+    "by_category": {
+      "persistence": 5,
+      "execution": 2,
+      "defense-evasion": 2,
+      "credential-access": 1,
+      "coverage": 1
+    }
+  }
+}

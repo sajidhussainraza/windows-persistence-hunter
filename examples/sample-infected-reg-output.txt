@@ -1,0 +1,94 @@
+Windows Persistence Hunter
+==========================
+
+Entries: 14 (14 enabled, 0 disabled)
+Locations covered: 7 of 10
+Score: 0/100  Grade: F
+Compromised-looking inventory. Treat the host as suspect and investigate every finding.
+
+Not assessable from this input: Startup, WMI (a registry export cannot show these locations; use a JSON or CSV inventory from Autoruns)
+
+Covered: AppInit_DLLs, IFEO, LSA, Run, RunOnce, Services, Winlogon
+
+[HIGH] Binary in a user-writable path
+  Rule: P-12  MITRE ATT&CK: T1547.001
+  Category: persistence  Locations: AppInit_DLLs, IFEO, LSA, Run, Winlogon
+  What it means: An enabled persistence entry launches a binary from a folder a normal user can write to: a user profile, AppData, Temp, Downloads, Desktop, ProgramData, or the Public folder. Anything in such a folder can be replaced by malware running as that user, so the entry is one file swap away from running attacker code at sign-in.
+  What to do: Move the binary to Program Files or System32, or remove the entry if the program does not need to auto-start.
+  Evidence: Run "Updater": C:\Users\Victim\AppData\Roaming\update.exe
+  Evidence: Run "Windows Host": C:\Users\Victim\AppData\Local\svchost.exe
+  Evidence: Run "Invoice": C:\Users\Victim\AppData\Roaming\invoice.vbs
+  Evidence: Winlogon "Shell": C:\Users\Victim\AppData\Roaming\shell.exe
+  Evidence: IFEO "notepad.exe": C:\Users\Victim\AppData\Local\evil.exe
+  Evidence: AppInit_DLLs "AppInit_DLLs": C:\Users\Victim\AppData\Local\evil.dll
+  Evidence: LSA "C:\Users\Victim\AppData\Local\evilssp.dll": C:\Users\Victim\AppData\Local\evilssp.dll
+
+[HIGH] Living-off-the-land binary with suspicious arguments
+  Rule: P-13  MITRE ATT&CK: T1218
+  Category: execution  Locations: Run
+  What it means: An enabled persistence entry launches a signed Windows tool (rundll32, mshta, regsvr32, wscript, powershell, cmd, and friends) with arguments that fetch, decode, or execute code. Attackers use these tools precisely because they are signed and trusted, so the signature proves nothing here: the arguments are the payload.
+  What to do: Read the full command line. If the arguments download, decode, or run code from outside the machine, treat the entry as hostile, remove it, and investigate the host.
+  Evidence: Run "SysCheck": powershell.exe -WindowStyle Hidden -EncodedCommand V3JpdGUtSG9zdCAnaGVsbG8gd29ybGQn
+
+[HIGH] Encoded or obfuscated command line
+  Rule: P-14  MITRE ATT&CK: T1140
+  Category: defense-evasion  Locations: Run
+  What it means: An enabled persistence entry runs an encoded PowerShell command, a base64 payload, a hidden window, or a command line full of caret obfuscation. Encoding hides what the code actually does from anyone reading the entry, which is why legitimate software almost never auto-starts this way.
+  What to do: Decode the command (base64-decode the payload in a lab, never on the suspect host) and read what it does. If it is not plainly legitimate, remove the entry and investigate the host.
+  Evidence: Run "SysCheck": powershell.exe -WindowStyle Hidden -EncodedCommand V3JpdGUtSG9zdCAnaGVsbG8gd29ybGQn
+
+[HIGH] System binary name in the wrong directory
+  Rule: P-17  MITRE ATT&CK: T1036.005
+  Category: defense-evasion  Locations: Run
+  What it means: An enabled persistence entry runs a file named like a Windows system binary (svchost.exe, lsass.exe, csrss.exe, explorer.exe, and friends) from somewhere other than the directory that binary legitimately lives in. Real svchost.exe lives in System32; a svchost.exe in AppData is masquerading, and masquerading is what malware does.
+  What to do: Treat the entry as hostile until proven otherwise: remove it, quarantine the file, and investigate the host. Do not trust the file name.
+  Evidence: Run "Windows Host": C:\Users\Victim\AppData\Local\svchost.exe
+
+[HIGH] Image File Execution Options debugger hijack
+  Rule: P-18  MITRE ATT&CK: T1546.012
+  Category: persistence  Locations: IFEO
+  What it means: An Image File Execution Options Debugger value redirects a legitimate program to a suspicious binary: a debugger in a user-writable folder, a script, a LOLBin with suspicious arguments, an unsigned binary, or a binary outside the system and Program Files directories. Every launch of the target program runs the debugger instead.
+  What to do: Remove the Debugger value from the IFEO key for the affected program, unless it is a debugging tool you installed yourself and can name. Then investigate the host.
+  Evidence: IFEO "notepad.exe": C:\Users\Victim\AppData\Local\evil.exe
+
+[HIGH] AppInit_DLLs enabled with a DLL listed
+  Rule: P-19  MITRE ATT&CK: T1546.010
+  Category: persistence  Locations: AppInit_DLLs
+  What it means: AppInit_DLLs is enabled and names at least one DLL, which means that DLL is loaded into every process that loads User32. That is system-wide code injection by design, and it is a persistence mechanism that survives reinstalling the affected application.
+  What to do: Clear the AppInit_DLLs value and set LoadAppInit_DLLs to 0 unless the DLL belongs to software you installed and can name. Then investigate why it was registered.
+  Evidence: AppInit_DLLs "AppInit_DLLs": C:\Users\Victim\AppData\Local\evil.dll
+
+[HIGH] Winlogon Shell or Userinit is not the Windows default
+  Rule: P-20  MITRE ATT&CK: T1547.004
+  Category: persistence  Locations: Winlogon
+  What it means: The Winlogon Shell or Userinit value is not the Windows default (explorer.exe for Shell, System32\userinit.exe for Userinit). Whatever is named here runs at every sign-in, before the desktop loads, so a changed value is a foothold, not a setting.
+  What to do: Restore Shell to explorer.exe and Userinit to C:\Windows\system32\userinit.exe, then investigate the host: find out what the replaced value was running.
+  Evidence: Winlogon "Shell": C:\Users\Victim\AppData\Roaming\shell.exe
+
+[HIGH] Non-default LSA authentication package
+  Rule: P-23  MITRE ATT&CK: T1547.008
+  Category: credential-access  Locations: LSA
+  What it means: An LSA package is registered that Windows does not ship with, or a shipped package is unsigned or loads from a user-writable folder. LSA packages load inside LSASS, the process that holds credentials, so a rogue package can read passwords as users sign in.
+  What to do: Remove the package from the LSA key and restart the host, unless it belongs to software you installed and can name. Then investigate: check whether credentials were harvested.
+  Evidence: LSA "C:\Users\Victim\AppData\Local\evilssp.dll": C:\Users\Victim\AppData\Local\evilssp.dll
+
+[MEDIUM] Unquoted service path with spaces
+  Rule: P-15  MITRE ATT&CK: T1574.009
+  Category: persistence  Locations: Services
+  What it means: A service ImagePath contains spaces but is not wrapped in quotes, so Windows resolves it by trying each space-split prefix in turn. An attacker who can write to an earlier prefix (for example C:\Program.exe) gets their binary run as SYSTEM at boot instead of the real service.
+  What to do: Wrap the ImagePath in double quotes in the service definition, for example "C:\Program Files\Vendor\service.exe", then restart the service.
+  Evidence: Services "WinUpdaterSvc": C:\Program Files\Fake Updater\updater.exe
+
+[MEDIUM] Script file in a Run key or Startup folder
+  Rule: P-22  MITRE ATT&CK: T1059.001
+  Category: execution  Locations: Run
+  What it means: A Run key or Startup folder entry launches a script file (.vbs, .js, .ps1, .bat, and friends) instead of a compiled program. Scripts are trivial to edit in place, so an attacker who can write to the script owns the persistence without touching the registry again.
+  What to do: Replace the script with a signed executable if the task is legitimate, or remove the entry. Read the script first: it is plain text, and it will tell you what it does.
+  Evidence: Run "Invoice": C:\Users\Victim\AppData\Roaming\invoice.vbs
+
+[LOW] BootExecute is not covered
+  Rule: P-10  MITRE ATT&CK: T1547.001
+  Category: coverage  Locations: BootExecute
+  What it means: No BootExecute entry appears in the inventory, so the programs Windows runs at boot time, before sign-in, are unexamined. The default value runs autocheck only; anything else here deserves a question.
+  What to do: Inventory the BootExecute value (HKLM\System\CurrentControlSet\Control\Session Manager) with Autoruns or a registry export, then re-run the audit.
+  Evidence: BootExecute does not appear in the inventory: no entry was found for this persistence location

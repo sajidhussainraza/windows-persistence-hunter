@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="Windows Persistence Hunter banner: a shield with a magnifier, the project name, and the tagline 'Attackers don't break in every day. They persist once.'">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1e3a"/><stop offset="1" stop-color="#12294d"/></linearGradient></defs>
+<rect width="1280" height="640" fill="url(#bg)"/>
+<g transform="translate(90,70) scale(0.85)"><path d="M256 84 L384 132 V256 C384 348 328 420 256 448 C184 420 128 348 128 256 V132 Z" fill="#14b8a6" opacity="0.16"/><path d="M256 84 L384 132 V256 C384 348 328 420 256 448 C184 420 128 348 128 256 V132 Z" fill="none" stroke="#14b8a6" stroke-width="10" stroke-linejoin="round"/><circle cx="248" cy="238" r="66" fill="none" stroke="#f1f5f9" stroke-width="11"/><rect x="206" y="212" width="84" height="13" rx="6" fill="#14b8a6"/><rect x="206" y="236" width="58" height="13" rx="6" fill="#f1f5f9"/><rect x="206" y="260" width="72" height="13" rx="6" fill="#f1f5f9"/><path d="M296 286 L338 328" fill="none" stroke="#f59e0b" stroke-width="13" stroke-linecap="round"/><path d="M232 340 L262 370 L222 408" fill="none" stroke="#f59e0b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="560" y="230" font-family="Verdana, sans-serif" font-size="68" font-weight="bold" fill="#f1f5f9">Windows Persistence</text>
+<text x="560" y="315" font-family="Verdana, sans-serif" font-size="68" font-weight="bold" fill="#f1f5f9">Hunter</text>
+<text x="560" y="385" font-family="Verdana, sans-serif" font-size="30" fill="#14b8a6">Attackers don't break in every day. They persist once.</text>
+<rect x="560" y="415" width="560" height="6" rx="3" fill="#14b8a6"/>
+<text x="560" y="485" font-family="Verdana, sans-serif" font-size="24" fill="#94a3b8">24 checks &#183; MITRE ATT&amp;CK mapped &#183; Grades A-F</text>
+<text x="560" y="525" font-family="Verdana, sans-serif" font-size="24" fill="#94a3b8">Zero dependencies &#183; Python 3.10+ &#183; Reads exports only, never the live registry</text>
+</svg>

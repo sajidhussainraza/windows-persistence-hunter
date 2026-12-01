@@ -1,0 +1,41 @@
+{
+  "tool": "windows-persistence-hunter",
+  "version": "1.0.0",
+  "entries_total": 12,
+  "entries_enabled": 11,
+  "entries_disabled": 1,
+  "disabled_entries": [
+    {
+      "location": "AppInit_DLLs",
+      "name": "AppInit_DLLs",
+      "image_path": "",
+      "command": "",
+      "publisher": null,
+      "signed": null,
+      "enabled": false
+    }
+  ],
+  "locations_covered": [
+    "AppInit_DLLs",
+    "BootExecute",
+    "IFEO",
+    "LSA",
+    "Run",
+    "RunOnce",
+    "Services",
+    "Winlogon"
+  ],
+  "locations_total": 10,
+  "locations_assessable": 8,
+  "locations_not_assessable": [
+    "Startup",
+    "WMI"
+  ],
+  "score": 100,
+  "grade": "A",
+  "findings": [],
+  "summary": {
+    "by_severity": {},
+    "by_category": {}
+  }
+}

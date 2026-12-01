@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" role="img" aria-label="Terminal preview of Windows Persistence Hunter grading the infected sample 0 out of 100, grade F, with 13 findings: 10 high, 3 medium">
+<rect width="1000" height="560" fill="#0f172a"/>
+<rect x="24" y="24" width="952" height="512" rx="12" fill="#111827" stroke="#1e293b" stroke-width="2"/>
+<text x="52" y="70" font-family="monospace" font-size="20" fill="#94a3b8">$ python3 windows_persistence_hunter.py --json examples/sample-infected.json</text>
+<text x="52" y="112" font-family="monospace" font-size="22" font-weight="bold" fill="#f1f5f9">Windows Persistence Hunter</text>
+<text x="52" y="146" font-family="monospace" font-size="20" fill="#f1f5f9">Entries: 18 (18 enabled, 0 disabled)</text>
+<text x="52" y="180" font-family="monospace" font-size="20" fill="#f1f5f9">Locations covered: 10 of 10</text>
+<text x="52" y="214" font-family="monospace" font-size="20" fill="#f87171">Score: 0/100   Grade: F</text>
+<text x="52" y="248" font-family="monospace" font-size="20" fill="#f87171">Compromised-looking inventory. Treat the host as suspect.</text>
+<text x="52" y="296" font-family="monospace" font-size="20" fill="#f87171">[HIGH] Unsigned binary in a persistence location</text>
+<text x="52" y="330" font-family="monospace" font-size="18" fill="#94a3b8">  Rule: P-11  MITRE ATT&amp;CK: T1547.001  Locations: Run, Services, IFEO</text>
+<text x="52" y="364" font-family="monospace" font-size="20" fill="#f87171">[HIGH] Binary in a user-writable path</text>
+<text x="52" y="398" font-family="monospace" font-size="18" fill="#94a3b8">  Rule: P-12  MITRE ATT&amp;CK: T1547.001  Locations: Run, Winlogon, IFEO</text>
+<text x="52" y="432" font-family="monospace" font-size="20" fill="#f87171">[HIGH] System binary name in the wrong directory</text>
+<text x="52" y="466" font-family="monospace" font-size="18" fill="#94a3b8">  Rule: P-17  MITRE ATT&amp;CK: T1036.005  Locations: Run</text>
+<text x="52" y="500" font-family="monospace" font-size="20" fill="#f87171">[HIGH] Image File Execution Options debugger hijack</text>
+</svg>

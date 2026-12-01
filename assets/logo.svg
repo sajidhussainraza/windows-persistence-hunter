@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Windows Persistence Hunter logo: a shield with a magnifier over a persistence list">
+<rect width="512" height="512" rx="96" fill="#0b1e3a"/>
+<path d="M256 84 L384 132 V256 C384 348 328 420 256 448 C184 420 128 348 128 256 V132 Z" fill="#14b8a6" opacity="0.16"/>
+<path d="M256 84 L384 132 V256 C384 348 328 420 256 448 C184 420 128 348 128 256 V132 Z" fill="none" stroke="#14b8a6" stroke-width="10" stroke-linejoin="round"/>
+<circle cx="248" cy="238" r="66" fill="none" stroke="#f1f5f9" stroke-width="11"/>
+<rect x="206" y="212" width="84" height="13" rx="6" fill="#14b8a6"/>
+<rect x="206" y="236" width="58" height="13" rx="6" fill="#f1f5f9"/>
+<rect x="206" y="260" width="72" height="13" rx="6" fill="#f1f5f9"/>
+<path d="M296 286 L338 328" fill="none" stroke="#f59e0b" stroke-width="13" stroke-linecap="round"/>
+<path d="M232 340 L262 370 L222 408" fill="none" stroke="#f59e0b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="256" y="478" text-anchor="middle" font-family="Verdana, sans-serif" font-size="18" font-weight="bold" fill="#f1f5f9">WINDOWS PERSISTENCE HUNTER</text>
+</svg>

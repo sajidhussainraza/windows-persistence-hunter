@@ -1,0 +1,15 @@
+Windows Persistence Hunter
+==========================
+
+Entries: 15 (13 enabled, 2 disabled)
+Locations covered: 10 of 10
+Score: 100/100  Grade: A
+Clean inventory. Every persistence location is covered and no entry looks suspicious.
+
+Covered: AppInit_DLLs, BootExecute, IFEO, LSA, Run, RunOnce, Services, Startup, WMI, Winlogon
+
+Disabled entries (informational, not scored):
+  - Run "OldUpdater": C:\Program Files\OldApp\updater.exe
+  - AppInit_DLLs "AppInit_DLLs": (no target recorded)
+
+No findings. Every persistence location is covered and no enabled entry looks suspicious.

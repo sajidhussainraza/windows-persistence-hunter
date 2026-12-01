@@ -1,0 +1,40 @@
+Windows Registry Editor Version 5.00
+
+; Sample clean registry export: scores 100/100, grade A, 0 findings.
+; This is a teaching sample, not a real machine export. It covers
+; every persistence location a .reg file can express (8 of 10: the
+; Startup folder and WMI subscriptions cannot appear in a registry
+; export, so they are not assessable from this input). All entries
+; are signed Microsoft software in system or Program Files paths,
+; with quoted service paths and default Winlogon values.
+; Validate it with: python windows_persistence_hunter.py --reg sample-clean.reg
+
+[HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run]
+"OneDrive"="\"C:\\Program Files\\Microsoft OneDrive\\OneDrive.exe\" /background"
+"SecurityHealth"="C:\\Windows\\System32\\SecurityHealthSystray.exe"
+
+[HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\RunOnce]
+"MicrosoftEdgeUpdate"="C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\MicrosoftEdgeUpdate.exe"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon]
+"Shell"="explorer.exe"
+"Userinit"="C:\\Windows\\system32\\userinit.exe,"
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Spooler]
+"ImagePath"="C:\\Windows\\System32\\spoolsv.exe"
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\WinDefend]
+"ImagePath"="\"C:\\Program Files\\Windows Defender\\MsMpEng.exe\""
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\notepad.exe]
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows]
+"AppInit_DLLs"=""
+"LoadAppInit_DLLs"=dword:00000000
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa]
+"Authentication Packages"=hex(7):6d,00,73,00,76,00,31,00,5f,00,30,00,00,00,6b,00,65,00,72,00,62,00,65,00,72,00,6f,00,73,00,00,00,00,00
+"Security Packages"=hex(7):6b,00,65,00,72,00,62,00,65,00,72,00,6f,00,73,00,00,00,00,00
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager]
+"BootExecute"=hex(7):61,00,75,00,74,00,6f,00,63,00,68,00,65,00,63,00,6b,00,20,00,61,00,75,00,74,00,6f,00,63,00,68,00,6b,00,20,00,2a,00,00,00,00,00
