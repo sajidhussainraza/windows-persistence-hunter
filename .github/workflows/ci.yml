@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Test on ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Check the code compiles
+        run: python -m compileall -q windows_persistence_hunter.py tests/
+
+      - name: Run the test suite
+        run: python tests/run_tests.py
+
+      - name: Smoke-check the CLI on the clean sample
+        run: python windows_persistence_hunter.py examples/sample-clean.json
+
+      - name: Smoke-check the CLI on the infected sample (must fail the gate)
+        run: |
+          if python windows_persistence_hunter.py examples/sample-infected.json --fail-on high; then
+            echo "Expected the infected sample to fail --fail-on high" >&2
+            exit 1
+          fi
